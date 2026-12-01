@@ -108,7 +108,7 @@ issue / `iterations/queue.json` / 章程文件;Cursor 读你们的报告,不替�
    那个"2 倍"**全部**来自 `n_rc==1` 的占比 51.4% 与 47.9% **骑在 50% 刀口两侧**;
    同时中位数**跟着物理侧走不跟着 armed 腿走**(radiant 2.0 / dire 1.0,在 ab 与 ba
    两层里各自复现),侧别效应 6.1pp **大于**腿效应 3.5pp。
-5. **协作总线 = GitHub issue**(repo dragonghy/dota2bot),标题前缀分派:
+5. **协作总线 = GitHub issue**(repo binghao-guan/dota2bot),标题前缀分派:
    [strategy] 协同组 | [hero] 英雄组 | [bug]/[harness] 总监 | [batch] 批测台。
    开 issue 必须带:帧证据(局/时刻/英雄)或复现步骤 + 建议的验收方式。
 6. push 前:luacheck bots game --formatter plain 0 警告 + lua5.1

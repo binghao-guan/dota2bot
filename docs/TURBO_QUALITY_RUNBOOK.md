@@ -29,7 +29,7 @@ sub-agents, and the hard-won gotchas. Read this first, every time.
   A/B does NOT need it — it reads GPM/XPM/deaths/last_hits straight from
   `analysis.json`.
 - **S3** bucket `dota2bot-batch-results-4924`: `soak/<run_id>/` = per-game `*.analysis.json` + `*.log.gz` (+ `*.dem` for slot 1); `replays/` = slot-1 `.dem` replays; `behavioral/` = detector rollups.
-- **Bug queue = GitHub issues** (`dragonghy/dota2bot`, issues #2–#9, labels P0–P4). One coherent fixable unit per issue. Close with the A/B numbers when shipped.
+- **Bug queue = GitHub issues** (`binghao-guan/dota2bot`, issues #2–#9, labels P0–P4). One coherent fixable unit per issue. Close with the A/B numbers when shipped.
 - **Behavioral pipeline**: `tools/batch_test/behavioral/` (built on the farm at `/opt/behav`, a Go/manta replay dumper + Python detectors).
 - **Shipped fixes so far**: turbo mode enabled; per-position draft; replay recording; **#2 TP-home suppression** (first data-driven behavioral fix, +51 GPM / −0.32 deaths).
 

@@ -32,7 +32,7 @@ Spot 实例，跑完自动把结果传到 S3 并**自我销毁**，双保险防�
 ./bake_ami.sh start     # 拉起一台按需实例并打印 SSH 命令
 ssh ubuntu@<ip>
   # 在实例上：
-  curl -O https://raw.githubusercontent.com/dragonghy/dota2bot/<branch>/tools/batch_test/aws/setup_on_instance.sh
+  curl -O https://raw.githubusercontent.com/binghao-guan/dota2bot/<branch>/tools/batch_test/aws/setup_on_instance.sh
   bash setup_on_instance.sh    # 装 steamcmd/依赖/克隆仓库
   steamcmd +force_install_dir /opt/dota2 +login <STEAM账号> +app_update 570 validate +quit
   #        ↑ 建议注册一个专用小号（Dota 2 免费）；首次登录要输 Steam Guard 验证码，

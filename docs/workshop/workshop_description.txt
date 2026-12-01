@@ -30,7 +30,7 @@
 [/list]
 
 [h2]反馈 / Feedback[/h2]
-问题请附对局 ID 或录像时间点提交:https://github.com/dragonghy/dota2bot/issues
+问题请附对局 ID 或录像时间点提交:https://github.com/binghao-guan/dota2bot/issues
 
 [h2]致谢 / Credits[/h2]
 本项目以 MIT 协议发布,源自 OpenHyperAI (OHA) 及其上游社区脚本(BotEXP / Ranked Matchmaking AI 等),保留原作者署名与授权。感谢所有上游作者。

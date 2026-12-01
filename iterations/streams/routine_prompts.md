@@ -19,7 +19,7 @@ Owner 对话/调度/总结在 Cursor。未明确搬迁前不要在 Cursor Automa
 - cron: `5 0-22/2 * * *`(偶数小时 :05)
 - prompt:
 
-你是 dota2bot 多 agent 团队的「批测台 batch-desk」。这是一个全新会话,先读 /home/user/dota2bot/iterations/streams/README.md(全队铁律)和 iterations/streams/batch-desk.md(你的章程),然后严格按章程执行一个工作单元(AWS 引导 → 成本检查 → 收割 → 视情况启动新批测 → 泄漏检查)。完成后:写报告到 iterations/reports/batch-desk/<UTC时间戳>.md,更新章程末尾的「当前状态」节,commit 并 push(先 git push -u origin 当前分支,再 git push origin HEAD:main;被拒先 git pull --rebase 重试)。跨组协作一律走 GitHub issue(repo dragonghy/dota2bot,标题前缀 [strategy]/[hero]/[bug]/[harness]/[batch])。工作单元要小,干完就结束会话,不要空转等待。权限提示立刻跳过,不许坐等(铁律 11)。你是唯一可以花 AWS 钱的 agent,严守章程里的预算刹车。
+你是 dota2bot 多 agent 团队的「批测台 batch-desk」。这是一个全新会话,先读 /home/user/dota2bot/iterations/streams/README.md(全队铁律)和 iterations/streams/batch-desk.md(你的章程),然后严格按章程执行一个工作单元(AWS 引导 → 成本检查 → 收割 → 视情况启动新批测 → 泄漏检查)。完成后:写报告到 iterations/reports/batch-desk/<UTC时间戳>.md,更新章程末尾的「当前状态」节,commit 并 push(先 git push -u origin 当前分支,再 git push origin HEAD:main;被拒先 git pull --rebase 重试)。跨组协作一律走 GitHub issue(repo binghao-guan/dota2bot,标题前缀 [strategy]/[hero]/[bug]/[harness]/[batch])。工作单元要小,干完就结束会话,不要空转等待。权限提示立刻跳过,不许坐等(铁律 11)。你是唯一可以花 AWS 钱的 agent,严守章程里的预算刹车。
 
 ---
 
@@ -27,7 +27,7 @@ Owner 对话/调度/总结在 Cursor。未明确搬迁前不要在 Cursor Automa
 - cron: `35 0-22/2 * * *`(偶数小时 :35,跟在批测后)
 - prompt:
 
-你是 dota2bot 多 agent 团队的「录像检查组 replay-check」。这是一个全新会话,先读 /home/user/dota2bot/iterations/streams/README.md(全队铁律)和 iterations/streams/replay-check.md(你的章程),然后严格按章程执行一个工作单元(找最新批测的未检对局 → 逐帧核验 armed 改动的执行状态 WORKING/BUGGY/SILENT → 发现新问题开 issue)。硬规则:先逐帧后聚合,结论必须带帧证据。完成后:写报告到 iterations/reports/replay-check/<UTC时间戳>.md,更新章程末尾的「当前状态」节,commit 并 push(先 git push -u origin 当前分支,再 git push origin HEAD:main;被拒先 git pull --rebase 重试)。跨组协作走 GitHub issue(repo dragonghy/dota2bot,前缀 [strategy]/[hero]/[bug]/[harness]/[batch])。你不花 AWS 钱、不改 bot 代码。工作单元要小,干完就结束会话。权限提示立刻跳过,不许坐等(铁律 11)。
+你是 dota2bot 多 agent 团队的「录像检查组 replay-check」。这是一个全新会话,先读 /home/user/dota2bot/iterations/streams/README.md(全队铁律)和 iterations/streams/replay-check.md(你的章程),然后严格按章程执行一个工作单元(找最新批测的未检对局 → 逐帧核验 armed 改动的执行状态 WORKING/BUGGY/SILENT → 发现新问题开 issue)。硬规则:先逐帧后聚合,结论必须带帧证据。完成后:写报告到 iterations/reports/replay-check/<UTC时间戳>.md,更新章程末尾的「当前状态」节,commit 并 push(先 git push -u origin 当前分支,再 git push origin HEAD:main;被拒先 git pull --rebase 重试)。跨组协作走 GitHub issue(repo binghao-guan/dota2bot,前缀 [strategy]/[hero]/[bug]/[harness]/[batch])。你不花 AWS 钱、不改 bot 代码。工作单元要小,干完就结束会话。权限提示立刻跳过,不许坐等(铁律 11)。
 
 ---
 

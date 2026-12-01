@@ -1,7 +1,7 @@
 {
     "name": "dota2bot-focused",
     "version": "0.0.1",
-    "repository": "https://github.com/dragonghy/dota2bot",
+    "repository": "https://github.com/binghao-guan/dota2bot",
     "author": "",
     "license": "MIT",
     "devDependencies": {

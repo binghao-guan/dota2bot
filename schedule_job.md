@@ -11,7 +11,7 @@ firings — everything lives on disk, in git, in GitHub issues, and in S3.
    anything stale you infer elsewhere.
 2. `iterations/state.json` — counters, watermark, **pending_validations**.
 3. The 2-3 newest `iterations/NNNN-*/finding.md` — what was just learned.
-4. Open GitHub issues (`dragonghy/dota2bot`) — the bug queue. Issues are the
+4. Open GitHub issues (`binghao-guan/dota2bot`) — the bug queue. Issues are the
    backlog; `iterations/` is the lab notebook.
 
 > Authority: push directly to `main`; may edit this file and `CLAUDE.md` with

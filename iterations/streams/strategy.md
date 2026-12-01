@@ -20,7 +20,7 @@
    把 P1/P2 晾了一整轮并且**当时没有任何东西会报警**。章程文本的缺陷只登记不改,
    下一轮原样复发。
 1b. 没有属于本组的 owner 优先项时,才扫 [strategy] 前缀的 open issue
-   (dragonghy/dota2bot),优先处理带帧证据的;没有 issue 就从下面 backlog
+   (binghao-guan/dota2bot),优先处理带帧证据的;没有 issue 就从下面 backlog
    取最上面一条。
 2. 改动纪律(铁律之上的本组细则):
    - 每个行为改动 **gated**(`J.IsSoakCandidate('<id>')`,turbo-only),

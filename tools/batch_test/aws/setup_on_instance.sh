@@ -13,7 +13,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
     steamcmd lib32gcc-s1 python3 git awscli lua5.1 lua-check
 
 sudo mkdir -p /opt/dota2 && sudo chown ubuntu:ubuntu /opt/dota2
-git clone https://github.com/dragonghy/dota2bot.git /opt/dota2bot
+git clone https://github.com/binghao-guan/dota2bot.git /opt/dota2bot
 
 # game expects the bot scripts here:
 mkdir -p /opt/dota2/game/dota/scripts/vscripts
