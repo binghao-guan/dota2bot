@@ -52,6 +52,12 @@ import tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SWEEP_RUN = os.path.join(REPO, "tools/batch_test/behavioral/sweep_run.sh")
 BEHAV = os.path.join(REPO, "tools/batch_test/behavioral")
+BASH = shutil.which("bash") or "bash"
+
+
+def winpath(p):
+    """bash reads a backslash as an escape: hand it forward slashes on Windows."""
+    return p.replace("\\", "/") if os.name == "nt" else p
 
 checks = 0
 failures = []
@@ -150,7 +156,9 @@ def build_sandbox(tmp, games):
     json.dump(TIMELINE, open(tlpath, "w"))
 
     def write(path, body, mode=0o755):
-        with open(path, "w") as fh:
+        # newline='\n': text mode on Windows would write CRLF, and a shebang
+        # ending in \r names an interpreter that does not exist.
+        with open(path, "w", newline="\n") as fh:
             fh.write(body)
         os.chmod(path, mode)
 
@@ -169,16 +177,21 @@ def build_sandbox(tmp, games):
 
     env = dict(os.environ)
     env["PATH"] = bindir + os.pathsep + env["PATH"]
-    env["FAKE_S3"] = s3
-    env["FAKE_DUMPER"] = os.path.join(bindir, "behav-dump-fake")
-    env["FAKE_TIMELINE"] = tlpath
+    env["FAKE_S3"] = winpath(s3)
+    env["FAKE_DUMPER"] = winpath(os.path.join(bindir, "behav-dump-fake"))
+    env["FAKE_TIMELINE"] = winpath(tlpath)
     return sut, env
+
+
+def sweep_argv(sut, out):
+    """The command line every section runs, Windows-safe."""
+    return [BASH, winpath(sut), "s3://fake/soak/run_test/", winpath(out)]
 
 
 def run_sweep(tmp, games):
     sut, env = build_sandbox(tmp, games)
     out = os.path.join(tmp, "out")
-    proc = subprocess.run(["bash", sut, "s3://fake/soak/run_test/", out],
+    proc = subprocess.run(sweep_argv(sut, out),
                           env=env, capture_output=True, text=True, timeout=300)
     return proc, out
 
@@ -328,7 +341,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # Any AWS call other than the two the fake serves exits 99; assert the run
     # never hit that, i.e. the retry-free degrade did not start re-fetching.
     out = os.path.join(tmp, "out")
-    proc = subprocess.run(["bash", sut, "s3://fake/soak/run_test/", out],
+    proc = subprocess.run(sweep_argv(sut, out),
                           env=env, capture_output=True, text=True, timeout=300)
     check(proc.returncode == 0 and "unexpected call" not in proc.stderr,
           "no unexpected awsx call on the unparseable path",

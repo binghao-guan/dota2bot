@@ -79,7 +79,14 @@ ensure_lua_tool() {
     # A hang in the one command every stream runs at 开工 reads as "still
     # working" and blocks the trigger; that is why this is bounded and not
     # merely fast in the case we measured.
-    timeout 120 $as_root apt-get install -y "$pkg" >/dev/null 2>&1 || return 1
+    # `timeout` is GNU coreutils and macOS does not ship it: unguarded, its
+    # exit 127 reads back as "could not install". Bounded where it exists,
+    # unbounded only where it does not (same call as arm_push_gate.sh).
+    if command -v timeout >/dev/null 2>&1; then
+        timeout 120 $as_root apt-get install -y "$pkg" >/dev/null 2>&1 || return 1
+    else
+        $as_root apt-get install -y "$pkg" >/dev/null 2>&1 || return 1
+    fi
     command -v "$tool" >/dev/null 2>&1 || return 1
     printf 'installed %s (it was missing; apt package %s, bounded)\n' "$tool" "$pkg"
     return 0

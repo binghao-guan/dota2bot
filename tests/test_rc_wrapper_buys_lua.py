@@ -73,6 +73,18 @@ def unc(name, why):
     uncs.append('%s: %s' % (name, why))
 
 
+real_lua = shutil.which('lua5.1')
+
+# Windows: bash finds `foo.exe`, not a copy of foo.exe named `foo`; and the
+# paths handed to shell scripts must not carry backslashes (sh reads them as
+# escapes). No-ops on macOS/Linux.
+EXE = '.exe' if os.name == 'nt' else ''
+
+
+def shpath(p):
+    return p.replace('\\', '/') if os.name == 'nt' else p
+
+
 def build_stand(td, real_lua, supplies_lua):
     """A bin/ with no lua5.1 on it and a fake apt-get.
 
@@ -84,22 +96,32 @@ def build_stand(td, real_lua, supplies_lua):
     os.makedirs(binp)
     for tool in NEEDED:
         src = shutil.which(tool)
-        if src and os.path.basename(src) not in ('lua5.1', 'lua'):
-            dst = os.path.join(binp, tool)
+        if src and os.path.basename(src) not in ('lua5.1', 'lua', 'lua5.1.exe', 'lua.exe'):
+            dst = os.path.join(binp, tool + EXE)
             if not os.path.exists(dst):
-                os.symlink(src, dst)
+                try:
+                    os.symlink(src, dst)
+                except OSError:
+                    # Windows without symlink privilege: a copy stands in as well
+                    shutil.copy2(src, dst)
+
+    def write_fake(name, body):
+        path = os.path.join(binp, name)
+        with open(path, 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write('\n'.join(body) + '\n')
+        os.chmod(path, 0o755)
 
     marker = os.path.join(td, 'apt-calls.txt')
-    body = ['#!/bin/sh', 'printf "%s\\n" "$*" >> ' + marker]
+    body = ['#!/bin/sh', 'printf "%s\\n" "$*" >> ' + shpath(marker)]
     if supplies_lua:
-        # "The package manager made lua5.1 appear."  A symlink to the real
+        # "The package manager made lua5.1 appear."  A link to the real
         # interpreter, because the two checks downstream run actual Lua and
         # read actual exit codes -- a stub binary would make them vacuous,
         # which is the failure mode this whole file exists to refuse.
         body += [
             'for a in "$@"; do',
             '  if [ "$a" = "lua5.1" ]; then',
-            '    /bin/ln -sf %s %s/lua5.1 2>/dev/null' % (real_lua, binp),
+            "    ln -sf '%s' '%s/lua5.1%s' 2>/dev/null" % (shpath(real_lua), shpath(binp), EXE),
             '    exit 0',
             '  fi',
             'done',
@@ -108,10 +130,17 @@ def build_stand(td, real_lua, supplies_lua):
         body += ['exit 100']
     body += ['exit 0']
 
-    apt = os.path.join(binp, 'apt-get')
-    with open(apt, 'w', encoding='utf-8') as fh:
-        fh.write('\n'.join(body) + '\n')
-    os.chmod(apt, 0o755)
+    write_fake('apt-get', body)
+    # The buyer installs as root, or as `sudo -n` when it is not root.  The real
+    # sudo would want a password here, so this stand has its own: drop sudo's
+    # own flags (`-n` is not for the command, and `exec` would read it as its
+    # own option; `exec` would also refuse the `true` BUILTIN) and run what is
+    # left.  Unused where the test already runs as root.
+    write_fake('sudo', [
+        '#!/bin/sh',
+        'while [ $# -gt 0 ]; do case "$1" in -*) shift ;; *) break ;; esac; done',
+        '"$@"',
+    ])
     return binp, marker
 
 
@@ -122,13 +151,15 @@ def run_target(binp):
         'TMPDIR': os.environ.get('TMPDIR', '/tmp'),
         'LANG': 'C',
     }
+    if os.name == 'nt':
+        # Win32 creates no process without these
+        for k in ('SYSTEMROOT', 'COMSPEC'):
+            if k in os.environ:
+                env[k] = os.environ[k]
     p = subprocess.run([sys.executable, TARGET], cwd=ROOT, env=env,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                        timeout=300)
     return p.returncode, p.stdout.decode('utf-8', 'replace')
-
-
-real_lua = shutil.which('lua5.1')
 
 if not os.path.isfile(TARGET):
     print('could not read %s' % TARGET)

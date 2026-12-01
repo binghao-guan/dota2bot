@@ -49,12 +49,22 @@ BIN=$(bash "$REPO/get_dumper.sh" "$REPO/.dumper_cache")
 # runner instance profile cannot tag objects -- see dem_claim.sh:dem_bulk_prefix).
 # The .analysis.json always stays under soak/<run>/, so only the .dem source moves.
 DEM_SRC="$SRC"
+# `mapfile` is bash 4+: macOS ships /bin/bash 3.2, where it is "command not
+# found" and, under `set -e`, ends the sweep at this line. A read loop runs on
+# every bash. `|| true` is grep's no-match.
+list_dems() {
+    DEMS=()
+    while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        DEMS+=("$f")
+    done < <($AWS_CMD s3 ls "$1" | awk '{print $4}' | grep '\.dem$' || true)
+}
 echo "[sweep] listing $DEM_SRC" >&2
-mapfile -t DEMS < <($AWS_CMD s3 ls "$DEM_SRC" | awk '{print $4}' | grep '\.dem$' || true)
+list_dems "$DEM_SRC"
 if [ "${#DEMS[@]}" -eq 0 ] && [[ "$SRC" == */soak/* ]]; then
     DEM_SRC="${SRC%%/soak/*}/dem21/$(basename "${SRC%/}")/"
     echo "[sweep] no .dem beside the archive; trying bulk prefix $DEM_SRC" >&2
-    mapfile -t DEMS < <($AWS_CMD s3 ls "$DEM_SRC" | awk '{print $4}' | grep '\.dem$' || true)
+    list_dems "$DEM_SRC"
 fi
 echo "[sweep] found ${#DEMS[@]} .dem files" >&2
 
@@ -77,7 +87,9 @@ UNPARSEABLE=0
 # rule out. Removed here, written only after the summary below succeeds.
 rm -f "$OUT/sweep_complete.json"
 
-for dem in "${DEMS[@]}"; do
+# `${DEMS[@]+...}`: an EMPTY array expanded bare is an unbound-variable error
+# under `set -u` on bash < 4.4; the 0-dems sweep must still reach its summary.
+for dem in ${DEMS[@]+"${DEMS[@]}"}; do
     name="${dem%.dem}"
     aj="$OUT/analysis/${name}.analysis.json"
     $AWS_CMD s3 cp "${SRC}${name}.analysis.json" "$aj" --quiet 2>/dev/null || true
