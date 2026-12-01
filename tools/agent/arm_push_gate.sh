@@ -76,7 +76,17 @@ fi
 
 # Bounded for the same reason ensure_lua_toolchain.sh is: a hang in the one
 # command every stream runs at 开工 reads as "still working" and eats a trigger.
-timeout 10 git config core.hooksPath "$want" >/dev/null 2>&1 || {
+# `timeout` is GNU coreutils and macOS does not ship it: unguarded, its exit 127
+# reads back as "git config failed" and the gate stays unarmed. Run unbounded
+# only where `timeout` is absent.
+set_core_hooks_path() {
+    if command -v timeout >/dev/null 2>&1; then
+        timeout 10 git config core.hooksPath "$want"
+    else
+        git config core.hooksPath "$want"
+    fi
+}
+set_core_hooks_path >/dev/null 2>&1 || {
     printf 'PUSH GATE NOT ARMED -- `git config core.hooksPath %s` failed.\n' "$want"
     exit 1
 }
