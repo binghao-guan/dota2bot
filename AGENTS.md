@@ -342,3 +342,4 @@ edit the skill.
 - **Test in-game** after changes -- some things can only be verified at runtime
 - **Keep attribution intact** -- MIT LICENSE, credits to OHA and earlier lineages, and in-file credit headers in Lua files stay as they are
 - **Commit messages contain no model names**
+- **Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), in Chinese, and short**: the subject is `<type>[<scope>]: <description>` with a standard type (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`); the description is **Chinese, at most 20 characters, no Latin letters** (identifiers go in the scope). Example: `fix(push): 修复推送钩子缺少超时保护`. Enforced at commit time by `.githooks/commit-msg`, which refuses the commit and prints the reason — it is active wherever `core.hooksPath` points at `.githooks` (`tools/agent/arm_push_gate.sh`). Messages git writes itself (merge, revert, fixup!/squash!) are let through.
